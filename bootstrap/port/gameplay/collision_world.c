@@ -1,6 +1,7 @@
 #include "collision_world.h"
 #include <math.h>
 #define MM_EPSILON 0.0001f
+#define MM_CORNER_EPSILON 0.00001f
 typedef struct { float t; MMVec2 normal; int hit; } SweepHit;
 static MMAabb body_bounds(const MMBody *b) {
     MMAabb r = {b->position.x-b->half_size.x, b->position.y-b->half_size.y,
@@ -17,9 +18,6 @@ static void set_contact(MMBody *b, MMVec2 n) {
     if (n.y < 0.0f) b->hit_floor=1;
     if (n.y > 0.0f) b->hit_ceiling=1;
 }
-/* Resolve pre-existing intersections before sweeping this frame's motion.
- * Minimum-translation-axis correction is deterministic; repeated passes
- * allow a body caught at a corner to be separated from more than one solid. */
 static int depenetrate(MMBody *b,const MMSolid *solids,size_t count,unsigned passes) {
     int corrected=0;
     for (unsigned p=0;p<passes;++p) {
@@ -53,7 +51,12 @@ static SweepHit sweep_one(MMAabb moving, MMVec2 delta, MMAabb target) {
     else { if (moving.bottom<=target.top || moving.top>=target.bottom) return out; ye=-INFINITY; yx=INFINITY; }
     float entry=fmaxf(xe,ye), leave=fminf(xx,yx);
     if (entry>leave || entry<0.0f || entry>1.0f) return out;
-    if (xe>ye) out.normal.x=delta.x>0.0f?-1.0f:1.0f;
+    /* At an exact corner both contact normals are valid. Preserve both
+       instead of arbitrarily selecting one axis and allowing corner snagging. */
+    if (fabsf(xe-ye)<=MM_CORNER_EPSILON) {
+        out.normal.x=delta.x>0.0f?-1.0f:1.0f;
+        out.normal.y=delta.y>0.0f?-1.0f:1.0f;
+    } else if (xe>ye) out.normal.x=delta.x>0.0f?-1.0f:1.0f;
     else out.normal.y=delta.y>0.0f?-1.0f:1.0f;
     out.t=entry; out.hit=1; return out;
 }
@@ -70,6 +73,10 @@ void mm_collision_move_aabb(MMBody *body,const MMSolid *solids,size_t count,
         for (size_t i=0;i<count;++i) {
             SweepHit h=sweep_one(box,remaining,solids[i].bounds);
             if (h.hit && (!closest.hit || h.t<closest.t)) closest=h;
+            else if (h.hit && closest.hit && fabsf(h.t-closest.t)<=MM_CORNER_EPSILON) {
+                if (h.normal.x!=0.0f) closest.normal.x=h.normal.x;
+                if (h.normal.y!=0.0f) closest.normal.y=h.normal.y;
+            }
         }
         if (!closest.hit) { body->position.x+=remaining.x; body->position.y+=remaining.y; break; }
         float travel=sqrtf(remaining.x*remaining.x+remaining.y*remaining.y);
