@@ -27,3 +27,10 @@ jobs:
             bootstrap/port/gameplay/collision_world.c \
             bootstrap/tests/test_collision_world.c -lm -o /tmp/test_collision_world
           /tmp/test_collision_world
+      - name: Build and run dynamic-push tests
+        run: |
+          gcc -std=c99 -Wall -Wextra -Werror -Ibootstrap/port/gameplay \
+            bootstrap/port/gameplay/collision_world.c \
+            bootstrap/port/gameplay/dynamic_push.c \
+            bootstrap/tests/test_dynamic_push.c -lm -o /tmp/test_dynamic_push
+          /tmp/test_dynamic_push
