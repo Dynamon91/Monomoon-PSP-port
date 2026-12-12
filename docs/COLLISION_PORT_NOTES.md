@@ -8,21 +8,20 @@
 - A second pass checks projected AABB overlap between moving PhysicsObjects and propagates X/Y pushes through a queue.
 
 ## PSP implementation
-The portable C foundation currently provides:
-- swept AABB time-of-impact against static axis-aligned rectangles;
-- earliest-hit selection and tangential sliding;
-- left/right/ceiling/floor contact flags;
-- configurable iterative resolution (default 10);
-- minimum-translation-vector recovery for pre-existing static-solid overlaps, before the frame sweep;
-- deterministic axis selection for equal-penetration cases.
+- Swept AABB time-of-impact against static axis-aligned rectangles.
+- Earliest-hit selection, tangential sliding, and four contact flags.
+- Configurable iterative resolution (default 10).
+- Minimum-translation-vector recovery for pre-existing static-solid overlaps.
+- Simultaneous X/Y collision normals for exact diagonal corner impacts, including merging equal-time contacts from separate solids. This avoids arbitrarily choosing one axis at a corner.
 
-The host tests cover floor and wall sweeps, unobstructed movement, and initial overlap recovery against both a floor and a wall.
+## Verification boundary
+The host suite now contains six collision cases: floor, wall with tangential motion, unobstructed movement, initial floor overlap, initial wall overlap, and diagonal corner impact. The new corner case and the overlap regressions are awaiting CI execution; do not describe them as passed until a workflow run confirms it.
 
 ## Known gaps — not parity
-- No arbitrary convex/concave shapes or slope normals.
-- Initial overlap correction currently handles static AABBs only and uses a minimum-translation axis; it does not reproduce the original ShapeCast2D normal accumulation.
+- No arbitrary convex/concave shapes or continuous slope normals.
+- Static overlap correction uses a minimum-translation axis, not the original ShapeCast2D normal accumulation.
 - No moving-object push queue or push acceptance rules.
 - No moving platforms, room activation, or per-object target-velocity integration.
-- The module is not yet integrated with a real reconstructed MONOMOON room or the player-motion harness's flat-floor scene.
+- Not yet integrated with a reconstructed MONOMOON room.
 
 Next: port the original normal-based slope response and dynamic-object push propagation while retaining 60 Hz update semantics.
