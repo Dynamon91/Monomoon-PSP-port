@@ -8,7 +8,7 @@
 - A second pass checks projected AABB overlap between moving PhysicsObjects and propagates X/Y pushes through a queue.
 
 ## PSP implementation
-- Added a separate upward-facing line-segment slope contact pass using the AABB support radius, landing-side crossing checks, and projection of inward velocity onto the slope tangent. Segment endpoint order is normalized so either winding is accepted.
+- Added an upward-facing line-segment slope contact pass using the AABB support radius, landing-side crossing checks, and projection of inward velocity onto the slope tangent. Segment endpoint order is normalized so either winding is accepted. A combined API (`mm_collision_move_with_slopes`) now captures the pre-move centre, runs the swept static AABB pass, and then resolves slope landing contacts.
 - Swept AABB time-of-impact against static axis-aligned rectangles.
 - Earliest-hit selection, tangential sliding, and four contact flags.
 - Configurable iterative resolution (default 10).
@@ -16,7 +16,7 @@
 - Simultaneous X/Y collision normals for exact diagonal corner impacts, including merging equal-time contacts from separate solids. This avoids arbitrarily choosing one axis at a corner.
 
 ## Verification boundary
-The static-collision host suite contains six cases: floor, wall with tangential motion, unobstructed movement, initial floor overlap, initial wall overlap, and diagonal corner impact. The slope suite contains three cases: landing on an ascending ramp with tangential velocity projection, rejecting an underside approach, and ignoring a vertical segment. The first slope CI attempt exposed an incorrect expected tangent direction in the test assertion; the assertion was corrected, and workflow run 49013522334 passed all four test groups.
+The static-collision host suite contains six cases: floor, wall with tangential motion, unobstructed movement, initial floor overlap, initial wall overlap, and diagonal corner impact. The slope suite contains four cases: direct landing on an ascending ramp with tangential velocity projection, rejecting an underside approach, ignoring a vertical segment, and landing after the integrated static movement sweep. The first slope CI attempt exposed an incorrect expected tangent direction in the test assertion; the assertion was corrected, and workflow run 49013522334 passed all four test groups.
 
 ## Known gaps — not parity
 - No arbitrary convex/concave shapes; slope support is currently a separate line-segment landing pass, not continuous ShapeCast2D collision. It must be called after the movement step and is not yet wired into the main PSP harness.
@@ -25,7 +25,7 @@ The static-collision host suite contains six cases: floor, wall with tangential 
 - No moving platforms, room activation, or per-object target-velocity integration.
 - Not yet integrated with a reconstructed MONOMOON room.
 
-Next: integrate the slope contact pass into the fixed-step scene update, then replace the simplified body-push prototype with the source-faithful push queue.
+Next: wire the combined movement API into the PSP fixed-step scene update, then replace the simplified body-push prototype with the source-faithful push queue.
 
 ## Dynamic-body push prototype
 - Added an allocation-free C99 push-chain routine for a selected moving body.
