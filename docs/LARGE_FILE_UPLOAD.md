@@ -1,0 +1,35 @@
+# Large source files: split-upload procedure
+
+GitHub rejects individual regular Git files above 100 MB. The source inputs have therefore been divided into **90 MiB transport parts** in the working environment. Parts are not directly usable game assets; concatenate them in numeric order to reconstruct the original file.
+
+## Source sizes and part counts
+
+| Source | Size | Parts |
+|---|---:|---:|
+| MONOMOON Android APK | 318,839,410 bytes | 4 |
+| MONOMOON.exe | 35,792,384 bytes | 1 |
+| MONOMOON.pck | 292,248,096 bytes | 4 |
+| PSPDev toolchain archive | 176,661,531 bytes | 2 |
+| Recovered resources tar.gz | 270,909,866 bytes | 3 |
+
+SHA-256 values for the original complete files are recorded in `docs/SOURCE_PARTS_MANIFEST.json`.
+
+## Reassembly
+
+Keep each set of parts together, in numeric order, then concatenate:
+
+```sh
+cat MONOMOON-v0.6.0-full-apkvision.apk.part* > MONOMOON-v0.6.0-full-apkvision.apk
+cat MONOMOON.exe.part* > MONOMOON.exe
+cat MONOMOON.pck.part* > MONOMOON.pck
+cat pspdev-ubuntu-latest-x86_64.tar.gz.part* > pspdev-ubuntu-latest-x86_64.tar.gz
+cat MONOMOON_recovered_resources.tar.gz.part* > MONOMOON_recovered_resources.tar.gz
+```
+
+The APK, EXE, PCK, PSPDev parts are currently grouped in folders named after each original file. The resource archive parts are at the root of the generated parts directory.
+
+Verify reconstructed files with SHA-256 using the values in the manifest before deleting or replacing any original.
+
+## Upload status
+
+The splitting operation succeeded locally. **The binary parts have not yet been committed to GitHub.** The current GitHub connector can write text and Git objects but does not expose a direct large binary upload/release-asset operation in this workflow. The aggregate transfer package is too large to attach as one ChatGPT download. Do not treat this guide or manifest as a backup of the actual binary assets.
