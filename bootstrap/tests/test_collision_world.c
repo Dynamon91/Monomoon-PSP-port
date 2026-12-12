@@ -27,5 +27,5 @@ int main(void) {
     mm_collision_move_aabb(&b,&corner,1,1.0f,10);
     assert(b.hit_right && b.hit_floor);
     assert(b.velocity.x==0.0f && b.velocity.y==0.0f);
-    puts("collision_world: 6 tests expected"); return 0;
+    puts("collision_world: 6 tests passed"); return 0;
 }
