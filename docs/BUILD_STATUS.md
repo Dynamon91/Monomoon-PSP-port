@@ -1,34 +1,35 @@
-# Build and port status
+# Build and port status — MONOMOON native PSP port
 
 ## Verified completed work
 - Recovered 11,245 PCK resources (290,942,091 bytes) with 0 extraction failures and 0 MD5 mismatches.
 - Identified Godot 4.6.0 project metadata and the startup scene path.
 - Decompressed all 610 GDSC v101 script containers (6,786,280 payload bytes; 0 failures).
-- Reconstructed readable GDScript token streams for all 610 scripts with a local v101 parser (0 parser failures). Comments/original formatting are not retained; reconstructed scripts have not yet been executed in Godot.
+- Reconstructed readable GDScript token streams for all 610 scripts locally with the v101 parser (0 parser failures). Comments and original whitespace are not retained; reconstructed scripts have not been runtime-validated in Godot.
 - Recovered player movement/input defaults and documented them in `docs/PLAYER_MOVEMENT_ANALYSIS.md`.
-- Implemented a native C player-kinematics subset.
-- Passed 8 host-side movement tests.
-- Built a native PSP EBOOT with PSPDev GCC 15.2.0. It includes the motion module and a controller-driven physics test harness.
-- Verified EBOOT structure with `unpack-pbp`; DATA.PSP is 139,836 bytes.
+- Implemented native C player kinematics: acceleration, state speed caps, ground/air friction, gravity, fall cap, buffered jump, coyote time, and one additional air jump.
+- Added a portable swept-AABB static-solid collision prototype with collision-side flags and tangential sliding.
+- Host-side tests: 8 player-motion tests and 3 collision tests pass.
+- Built a native PSP EBOOT with PSPDev GCC 15.2.0; the build now links both motion and collision modules. PBP structure was verified with `unpack-pbp`.
 
-## Overall completion estimate
-**4%** — rough engineering estimate, not a measured percentage of playable content. Source recovery and the first motion subsystem are underway; no original game scene is playable yet.
+## Current overall completion estimate
+**5%** — rough engineering estimate, not a measured percentage of playable content. This reflects source recovery and early native subsystems only; no original game scene is playable.
 
-## Not completed
-- Current EBOOT is a physics test harness, not a playable MONOMOON level.
+## Not completed / limitations
+- The EBOOT remains a controller-driven physics test harness, not a playable MONOMOON level.
 - No PPSSPP or physical PSP runtime test has been recorded.
-- Scene graphs, collisions, tile maps, platforms, room transitions, and gameplay object behavior are not reconstructed for PSP.
-- 3,447 textures, 341 audio resources, and 39 shaders still require conversion/validation.
-- Native rendering, resource streaming, audio, save data, menus, cinematics, and the full campaign remain outstanding.
-- The basic motion module does not include slope physics, rolling, sliding, climbing, swimming, crush behavior, platform interactions, or animation/audio events.
+- Collision currently supports axis-aligned static rectangles only. Original shape-cast slope response, overlapping moving-object push resolution, moving platforms, and room activation are not yet ported.
+- Full player states (rolling, sliding, climbing, swimming, launchers, crush handling), animation events, and gameplay object behavior remain outstanding.
+- Scene graphs, tile maps, room transitions, and original level/campaign reconstruction remain outstanding.
+- The 3,447 texture resources, 341 audio resources, and 39 shaders still require conversion/validation.
+- Native rendering, resource streaming, audio, save data, menus, cinematics, and full campaign remain outstanding.
 
 ## Next engineering tasks
-1. Parse serialized Godot scene/resource data and build the startup-scene dependency graph.
-2. Reconstruct collision and platform behavior around the recovered movement controller.
+1. Port the original collision-normal / slope-slide calculation and object-push queue from the recovered PhysicsController.
+2. Parse serialized Godot scene/resource data and build the startup-scene dependency graph.
 3. Convert representative original textures and audio to PSP-compatible formats.
 4. Build the PSP GU renderer and resource/room loading pipeline.
 5. Integrate actual MONOMOON scene content and gameplay systems; avoid placeholder levels.
-6. Test in PPSSPP and on hardware when available.
+6. Run the EBOOT in PPSSPP and on hardware when a test environment is available.
 
 ## Source retention
-The 14 large binary upload parts are being uploaded by the user to GitHub Releases. Until the Release assets are present and checksum-verified, this repository is not a complete backup of the original APK, EXE, PCK, PSPDev archive, or recovered-resource archive.
+The 14 large binary upload parts are being uploaded by the user to GitHub Releases. Until the Release assets are present and checksum-verified, the repository must not be treated as a complete backup of the original APK, EXE, PCK, PSPDev archive, or recovered-resource archive.
