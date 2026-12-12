@@ -1,11 +1,61 @@
 {
   "chunk_size_bytes": 94371840,
   "parts_are_transport_only": true,
+  "reassembly": "Concatenate each file's numbered parts in order. Verify the resulting SHA-256 against source_sha256.",
   "files": [
-    {"source":"MONOMOON-v0.6.0-full-apkvision.apk","bytes":318839410,"parts":4,"sha256":"23e67c2c5338ba4b6a014f0e45201945b07d082b5397d3b24b6749c71e68b365"},
-    {"source":"MONOMOON.exe","bytes":35792384,"parts":1,"sha256":"70df458260d210d186a9c1b72f91ed2206791803d197df3c750bb184080e9703"},
-    {"source":"MONOMOON.pck","bytes":292248096,"parts":4,"sha256":"fa8e75c2c4ab064dd9b0d68147d1ede7d5693a5169a3d1057ec36b7151db942f"},
-    {"source":"pspdev-ubuntu-latest-x86_64.tar.gz","bytes":176661531,"parts":2,"sha256":"31a0ce300f9d8551fb0687a6272459216015dbdfabc2ecbfddb1ac4ce1e7d6b0"},
-    {"source":"MONOMOON_recovered_resources.tar.gz","bytes":270909866,"parts":3,"sha256":"6a09660627a33a568c6e1c0eb8974d9a73ecbec1b0d4b124542aa2fd15c1ce0c"}
+    {
+      "source": "MONOMOON-v0.6.0-full-apkvision.apk",
+      "parts": 4,
+      "source_bytes": 318839410,
+      "source_sha256": "23e67c2c5338ba4b6a014f0e45201945b07d082b5397d3b24b6749c71e68b365",
+      "part_sha256": [
+        "49e91cd5fade228edc98fad1cad90c3b8205d440d3503369ebce510aec108abb",
+        "82a039876057694d65f1a00e2523e9206004c8aa3805b4eed2b624ea03bbe66d",
+        "2407ec6c691a2e91b7fcb1b941eb46670b486778db91bac3627937cec04bd9a6",
+        "35cc045cfaab8d1b613f56aa3be64e9b6b32b452aee321c012a8efbe5c98a982"
+      ]
+    },
+    {
+      "source": "MONOMOON.exe",
+      "parts": 1,
+      "source_bytes": 35792384,
+      "source_sha256": "70df458260d210d186a9c1b72f91ed2206791803d197df3c750bb184080e9703",
+      "part_sha256": [
+        "70df458260d210d186a9c1b72f91ed2206791803d197df3c750bb184080e9703"
+      ]
+    },
+    {
+      "source": "MONOMOON.pck",
+      "parts": 4,
+      "source_bytes": 292248096,
+      "source_sha256": "fa8e75c2c4ab064dd9b0d68147d1ede7d5693a5169a3d1057ec36b7151db942f",
+      "part_sha256": [
+        "b628b13ca507c4b528ae7da760d3e8ded537bca806b0e2c39a746a9d494de2c2",
+        "483ef66c8e26f12141d4dbc50b1d43d9a2b2563536c670fbe10bede18e374a88",
+        "4798560b48e6479d0ca00b21c90ce944cfe46846c33b9328a221ae38023286ca",
+        "5795db033c5df74d3b8f25e97c873c32d9c8e5cc48d63fc248437b4437ee17f9"
+      ]
+    },
+    {
+      "source": "pspdev-ubuntu-latest-x86_64.tar.gz",
+      "parts": 2,
+      "source_bytes": 176661531,
+      "source_sha256": "31a0ce300f9d8551fb0687a6272459216015dbdfabc2ecbfddb1ac4ce1e7d6b0",
+      "part_sha256": [
+        "70228b856d7daef2841c94ef7ed63942d23c1f20c6200633d8c9f198ab7dd1e4",
+        "441ab43dad8a20c4a7487977cc79cf339c9286ad7b9a6e669ecc795f9af1eacb"
+      ]
+    },
+    {
+      "source": "MONOMOON_recovered_resources.tar.gz",
+      "parts": 3,
+      "source_bytes": 270909866,
+      "source_sha256": "6a09660627a33a568c6e1c0eb8974d9a73ecbec1b0d4b124542aa2fd15c1ce0c",
+      "part_sha256": [
+        "1a7c580976557373924ec1ef341e4f628747790291463c2bf345a9bdfceefa92",
+        "4d2a3028fda6358751b96333bb227bacc0b28c6a39008a65644ed2cb91f89756",
+        "22b19b03d76c840e90466871681e36a8ed377e4ffe36d497083a7a7d76214878"
+      ]
+    }
   ]
 }
