@@ -9,7 +9,7 @@
 - Implemented native C player kinematics: acceleration, state speed caps, ground/air friction, gravity, fall cap, buffered jump, coyote time, and one additional air jump.
 - Implemented portable swept-AABB collision against static rectangles, with contact flags, tangential sliding, and minimum-translation-vector recovery for initial overlaps.
 - Previously executed host tests: 8 player-motion tests and 3 collision tests passed. Two additional collision regression cases for initial-overlap recovery have been added; they are awaiting execution in the newly added GitHub Actions workflow.
-- The PSP Makefile links the motion and collision modules. A previous EBOOT build was structurally verified with `unpack-pbp`; this exact latest source revision has not been rebuilt in this environment. A GitHub Actions workflow now compiles and runs both portable C test suites on pushes and pull requests; its first run has not yet appeared.
+- The PSP Makefile links the motion and collision modules. A previous EBOOT build was structurally verified with `unpack-pbp`; this exact latest source revision has not been rebuilt in this environment. GitHub Actions now compiles and runs player-motion, static-collision, and dynamic-push host tests on pushes and pull requests.
 
 ## Current overall completion estimate
 **5%** — rough engineering estimate, not a measured percentage of playable content. This reflects source recovery and early native subsystems only; no original game scene is playable.
@@ -17,14 +17,14 @@
 ## Not completed / limitations
 - The EBOOT remains a controller-driven physics test harness, not a playable MONOMOON level.
 - No PPSSPP or physical PSP runtime test has been recorded.
-- Collision currently supports axis-aligned static rectangles only. Original shape-cast slope response, overlapping moving-object push resolution, moving platforms, and room activation are not yet ported.
+- Static collision currently supports axis-aligned rectangles only. The dynamic-push prototype propagates a body chain along its dominant axis and transactionally rejects a chain if any body would overlap a static rectangle; it does not yet slide a blocked chain around geometry or reproduce the original ShapeCast2D/push-queue rules. Moving platforms and room activation are not yet ported.
 - Full player states (rolling, sliding, climbing, swimming, launchers, crush handling), animation events, and gameplay object behavior remain outstanding.
 - Scene graphs, tile maps, room transitions, and original level/campaign reconstruction remain outstanding.
 - The 3,447 texture resources, 341 audio resources, and 39 shaders still require conversion/validation.
 - Native rendering, resource streaming, audio, save data, menus, cinematics, and full campaign remain outstanding.
 
 ## Next engineering tasks
-1. Port the original collision-normal / slope-slide calculation and object-push queue from the recovered PhysicsController.
+1. Port the original collision-normal / slope-slide calculation and replace the dominant-axis push prototype with the source-faithful object-push queue.
 2. Parse serialized Godot scene/resource data and build the startup-scene dependency graph.
 3. Convert representative original textures and audio to PSP-compatible formats.
 4. Build the PSP GU renderer and resource/room loading pipeline.
@@ -36,6 +36,7 @@ The 14 large binary upload parts were being uploaded by the user to GitHub Relea
 
 
 ## Latest verified CI
-- Workflow run 49006173855 completed successfully: player-motion and collision test jobs passed.
-- Dynamic-body push propagation has now been added with its own host-side test target. Its result is pending the new CI run triggered by the latest commits.
+- Workflow run 49006173855 completed successfully: player-motion and static-collision tests passed.
+- Workflow run 49006505656 completed successfully: player-motion, static-collision, and the initial three dynamic-push tests passed.
+- The improved transactional push implementation adds wall-blocked rollback and invalid-input cases (five dynamic-push tests total). Workflow run 49012840656 is currently executing; do not mark these new cases verified until it completes.
 - Current implementation remains a gameplay-physics foundation; no reconstructed MONOMOON room or complete playable PSP game is verified yet.
