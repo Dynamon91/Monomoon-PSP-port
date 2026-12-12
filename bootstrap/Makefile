@@ -1,11 +1,11 @@
 TARGET = MONOMOON_PSP
-OBJS = main.o
-INCDIR =
-CFLAGS = -O2 -G0 -Wall
+OBJS = main.o port/gameplay/player_motion.o
+INCDIR = port/gameplay
+CFLAGS = -O2 -G0 -Wall -Wextra
 CXXFLAGS = $(CFLAGS) -fno-exceptions -fno-rtti
 ASFLAGS = $(CFLAGS)
 LIBS =
 EXTRA_TARGETS = EBOOT.PBP
-PSP_EBOOT_TITLE = MONOMOON PSP Port - Bootstrap
+PSP_EBOOT_TITLE = MONOMOON PSP Motion Harness
 PSPSDK=$(shell psp-config --pspsdk-path)
 include $(PSPSDK)/lib/build.mak
