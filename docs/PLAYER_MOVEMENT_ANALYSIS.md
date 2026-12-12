@@ -1,13 +1,13 @@
 # MONOMOON player movement — recovered source specification
 
-Source basis: reconstructed `gg/scripts/game/player/movement_controller.gdc` and `input_model.gdc` from the supplied Godot export. These values are source-derived; comments and original formatting are not retained in compiled token streams.
+Source basis: locally reconstructed `gg/scripts/game/player/movement_controller.gdc` and `gg/scripts/game/player/input_model.gdc` from the supplied Godot export. These values are source-derived. Compiled token streams do not retain comments or original whitespace.
 
 ## Input model
 - Horizontal and vertical axes use a **0.4 deadzone**.
-- The horizontal helper returns -1, 0, or +1 after the deadzone.
-- The vector helper normalizes only when vector length squared exceeds 1.
-- Jump buffering is **100 ms**.
-- Jump can also be mapped to Up when `up_is_jump` is enabled.
+- Horizontal movement input resolves to -1, 0, or +1 after the deadzone.
+- Vector input is normalized only when length squared exceeds 1.
+- Jump buffering is **0.1 seconds / 100 ms**.
+- Up can be mapped to jump when the `up_is_jump` setting is enabled.
 - Dizzy movement reverses horizontal direction.
 
 ## Recovered movement defaults
@@ -25,14 +25,16 @@ Source basis: reconstructed `gg/scripts/game/player/movement_controller.gdc` and
 | Gravity | 980 px/s² |
 | Maximum fall speed | 400 px/s |
 | Normal jump takeoff speed | 220 px/s |
-| Coyote time | 100 ms |
+| Coyote time | 0.1 seconds / 100 ms |
 | Maximum additional air jumps | 1 |
 | Water maximum speed | 100 px/s |
 | Water gravity | 490 px/s² |
 
-The lit jump speed/height are set through exported scene/resource values and have no literal default in the script. The PSP prototype does not invent them.
+The `lit_jump_speed` and `lit_jump_height` values are derived from exported scene/resource settings and have no literal defaults in the script. No values are invented for them.
 
-## Native implementation
-`bootstrap/port/gameplay/player_motion.c` implements the first kinematic subset: state-specific speed caps, acceleration, ground/air friction, gravity, fall cap, jump buffer, coyote window, and one additional air jump. Eight host-side tests pass.
+## Native PSP implementation status
+`port/gameplay/player_motion.c` implements the initial kinematic subset. Eight host-side tests pass.
 
-The PSP EBOOT exposes this module through a controller-driven **physics test harness**. It is not a playable MONOMOON level. Collision geometry, slopes, platform interaction, squash/crush, rolling, sliding, climbing, swimming, launchers, animations, particles, and audio remain to be ported and validated.
+`port/gameplay/collision_world.c` adds swept AABB collision against static axis-aligned rectangles, collision-side flags, and sliding along the unblocked axis. Three host-side tests pass. This is a prototype, not a faithful replacement for Godot ShapeCast2D: it does not yet support slopes, arbitrary collision shapes, initial-overlap recovery, or moving-object push propagation.
+
+The PSP EBOOT is a controller-driven **physics test harness**, not a playable MONOMOON scene. Rolling, sliding, climbing, swimming, launchers, crush behavior, platforms, animation, particles, audio, and full level integration remain unimplemented.
