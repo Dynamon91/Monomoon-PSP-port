@@ -7,9 +7,9 @@
 - Reconstructed readable GDScript token streams for all 610 scripts locally with the v101 parser (0 parser failures). Comments and original whitespace are not retained; reconstructed scripts have not been runtime-validated in Godot.
 - Recovered player movement/input defaults and documented them in `docs/PLAYER_MOVEMENT_ANALYSIS.md`.
 - Implemented native C player kinematics: acceleration, state speed caps, ground/air friction, gravity, fall cap, buffered jump, coyote time, and one additional air jump.
-- Added a portable swept-AABB static-solid collision prototype with collision-side flags and tangential sliding.
-- Host-side tests: 8 player-motion tests and 3 collision tests pass.
-- Built a native PSP EBOOT with PSPDev GCC 15.2.0; the build now links both motion and collision modules. PBP structure was verified with `unpack-pbp`.
+- Implemented portable swept-AABB collision against static rectangles, with contact flags, tangential sliding, and minimum-translation-vector recovery for initial overlaps.
+- Host-side tests: 8 player-motion tests and 5 collision tests pass (13 total).
+- The PSP Makefile links the motion and collision modules. A previous EBOOT build was structurally verified with `unpack-pbp`; this exact latest source revision has not been rebuilt in this environment.
 
 ## Current overall completion estimate
 **5%** — rough engineering estimate, not a measured percentage of playable content. This reflects source recovery and early native subsystems only; no original game scene is playable.
@@ -32,4 +32,4 @@
 6. Run the EBOOT in PPSSPP and on hardware when a test environment is available.
 
 ## Source retention
-The 14 large binary upload parts are being uploaded by the user to GitHub Releases. Until the Release assets are present and checksum-verified, the repository must not be treated as a complete backup of the original APK, EXE, PCK, PSPDev archive, or recovered-resource archive.
+The 14 large binary upload parts were being uploaded by the user to GitHub Releases. Until the Release assets are present and checksum-verified, the repository must not be treated as a complete backup of the original APK, EXE, PCK, PSPDev archive, or recovered-resource archive.
