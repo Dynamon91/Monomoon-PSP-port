@@ -59,3 +59,16 @@ unsigned mm_collision_resolve_slopes(MMBody *body, MMVec2 previous_position,
     }
     return resolved;
 }
+
+unsigned mm_collision_move_with_slopes(MMBody *body,
+                                       const MMSolid *solids, size_t solid_count,
+                                       const MMSlope *slopes, size_t slope_count,
+                                       float delta_seconds,
+                                       unsigned max_resolve_attempts) {
+    if (!body || (!solids && solid_count) || (!slopes && slope_count) ||
+        delta_seconds<=0.0f) return 0;
+    const MMVec2 previous_position=body->position;
+    mm_collision_move_aabb(body,solids,solid_count,delta_seconds,
+                           max_resolve_attempts);
+    return mm_collision_resolve_slopes(body,previous_position,slopes,slope_count);
+}
