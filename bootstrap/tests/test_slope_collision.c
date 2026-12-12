@@ -28,6 +28,15 @@ int main(void) {
     MMBody untouched={{0.0f,10.0f},{2.0f,2.0f},{0.0f,0.0f},0,0,0,0};
     assert(mm_collision_resolve_slopes(&untouched,(MMVec2){0.0f,10.0f},
                                        &vertical,1)==0);
-    puts("slope_collision: 3 tests passed");
+
+    /* Integration regression: static sweep advances the body, then the
+       slope pass catches the crossing and contributes a floor contact. */
+    MMBody integrated={{10.0f,-5.0f},{5.0f,5.0f},{0.0f,100.0f},0,0,0,0};
+    assert(mm_collision_move_with_slopes(&integrated,NULL,0,&ramp,1,
+                                         0.13f,10)==1);
+    assert(integrated.hit_floor);
+    assert(integrated.position.y<8.0f);
+    assert(integrated.velocity.y<100.0f);
+    puts("slope_collision: 4 tests passed");
     return 0;
 }
