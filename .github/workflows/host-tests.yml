@@ -1,0 +1,29 @@
+name: PSP host-side tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up C compiler
+        run: sudo apt-get update && sudo apt-get install -y gcc
+      - name: Build and run player-motion tests
+        run: |
+          gcc -std=c99 -Wall -Wextra -Werror -Ibootstrap/port/gameplay \
+            bootstrap/port/gameplay/player_motion.c \
+            bootstrap/tests/test_player_motion.c -lm -o /tmp/test_player_motion
+          /tmp/test_player_motion
+      - name: Build and run collision tests
+        run: |
+          gcc -std=c99 -Wall -Wextra -Werror -Ibootstrap/port/gameplay \
+            bootstrap/port/gameplay/collision_world.c \
+            bootstrap/tests/test_collision_world.c -lm -o /tmp/test_collision_world
+          /tmp/test_collision_world
