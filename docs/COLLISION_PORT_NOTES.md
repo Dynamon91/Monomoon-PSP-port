@@ -1,39 +1,28 @@
 # Collision subsystem — source findings and port boundary
 
 ## Original source behavior recovered
-
-The exported Godot scripts reconstructed from the supplied PCK contain `PhysicsController` and `PhysicsObject`.
-
-- The controller advances its custom object solver at a fixed `1.0 / 60.0` second step.
+- The original custom object solver advances at a fixed 1/60 second step.
 - `max_resolve_attempts` defaults to 10.
 - It computes desired frame velocities and projected object bounds before collision resolution.
-- It uses a rectangular ShapeCast2D, updates the cast transform, and performs up to 10 shape-cast checks per object in a pass.
-- Collision normals are accumulated and normalized. The source calculates a sloped/tangential frame velocity from the safe collision fraction and the cross product of the normal and desired velocity.
-- It tracks separate wall-stop flags for X and Y.
-- A second pass checks projected AABB overlap between moving PhysicsObjects and attempts to propagate X/Y pushes through a queue. The outer resolver repeats while pushed objects remain, up to the configured attempt limit.
-- After resolution, desired frame displacement is applied to each object's position.
+- It uses rectangular ShapeCast2D checks, accumulates collision normals, and computes a sloped/tangential frame velocity from the safe collision fraction and the cross product of the normal and desired velocity.
+- A second pass checks projected AABB overlap between moving PhysicsObjects and propagates X/Y pushes through a queue.
 
-The custom physics object defaults its local rectangle to -16..+16 on both axes unless exported scene values override them. Its collision offset is derived from the rectangle's center.
-
-## PSP implementation milestone
-
-`bootstrap/port/gameplay/collision_world.c` currently implements a narrower foundation:
-
+## PSP implementation
+The portable C foundation currently provides:
 - swept AABB time-of-impact against static axis-aligned rectangles;
-- earliest-hit selection;
-- separation by collision normal;
-- remaining tangential displacement (wall/floor sliding);
+- earliest-hit selection and tangential sliding;
 - left/right/ceiling/floor contact flags;
-- configurable iterative resolution count.
+- configurable iterative resolution (default 10);
+- minimum-translation-vector recovery for pre-existing static-solid overlaps, before the frame sweep;
+- deterministic axis selection for equal-penetration cases.
 
-The module is portable C and builds with the PSP toolchain. Three host tests cover floor stopping, wall stopping with tangential motion, and unobstructed movement.
+The host tests cover floor and wall sweeps, unobstructed movement, and initial overlap recovery against both a floor and a wall.
 
-## Known gaps — do not treat as parity
-
+## Known gaps — not parity
 - No arbitrary convex/concave shapes or slope normals.
-- No initial-overlap depenetration.
+- Initial overlap correction currently handles static AABBs only and uses a minimum-translation axis; it does not reproduce the original ShapeCast2D normal accumulation.
 - No moving-object push queue or push acceptance rules.
 - No moving platforms, room activation, or per-object target-velocity integration.
-- No direct integration with the PSP motion harness's flat-floor demo yet.
+- The module is not yet integrated with a real reconstructed MONOMOON room or the player-motion harness's flat-floor scene.
 
-Next work should port the original normal-based slope response and push propagation while retaining the original 60 Hz update semantics.
+Next: port the original normal-based slope response and dynamic-object push propagation while retaining 60 Hz update semantics.
