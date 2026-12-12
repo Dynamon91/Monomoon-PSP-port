@@ -45,3 +45,12 @@ The current part layout is:
 - `MONOMOON.pck/`: 4 parts
 - `pspdev-ubuntu-latest-x86_64.tar.gz/`: 2 parts
 - `MONOMOON_recovered_resources.tar.gz.part01-of-03` through `part03-of-03`: 3 parts at the bundle root
+
+
+## Ready-to-upload archives
+
+A set of 14 ZIP wrappers has been prepared, one per transport part. Each archive is below 100 MB and contains exactly one numbered part while preserving its relative path. Upload these ZIP archives as assets to a GitHub Release named `source-inputs-v1` (rather than committing large binary parts to normal Git history). After downloading the release assets, extract all ZIPs into one folder, then concatenate the extracted numbered parts in order as described above. Keep `MANIFEST.json` and this repository's checksum manifest with the parts.
+
+The ZIP wrappers are transport containers; do not concatenate the ZIP files themselves. The SHA-256 values in `SOURCE_PARTS_MANIFEST.json` apply to the raw extracted parts and reconstructed original source files, not to the ZIP wrappers.
+
+GitHub Release asset upload still requires an authenticated browser action. The connected GitHub integration available here can create repository text files and Git objects, but does not expose a Release-asset upload operation. The prepared archives are therefore ready for you to attach, but are not yet present in the repository's Releases.
