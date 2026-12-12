@@ -1,31 +1,30 @@
 # MONOMOON — Native PSP Port
 
-This repository tracks the source-driven reconstruction of MONOMOON as a native PSP application. The target is original PSP hardware and PPSSPP.
+This repository tracks a source-driven reconstruction of MONOMOON as a native PSP application targeting original PSP hardware and PPSSPP.
 
 ## Current milestone
 
-**Bootstrap/toolchain milestone — not a playable port.** The supplied PSPDev toolchain (GCC 15.2.0) successfully compiled and packaged a native PSP EBOOT. The bootstrap currently displays a diagnostic screen and exits on Cross.
+**Native player-motion harness — not a playable port.** The supplied PSPDev GCC 15.2.0 toolchain builds an EBOOT containing the first source-derived player kinematics module. Eight host-side tests pass. The PSP EBOOT exposes analog/D-pad movement and Cross jump in a diagnostic physics harness; it does not yet load an original game scene.
 
 ## Recovered source package
 
-The uploaded game files were inspected and the PCK payload was extracted successfully:
-
-- 11,245 files recovered
-- 290.94 MB extracted
+- 11,245 PCK resources extracted (290,942,091 bytes)
 - 0 extraction failures and 0 MD5 mismatches
-- 740 Godot scene resources (`.scn`)
-- 610 compiled scripts (`.gdc`)
-- 3,447 texture resources (`.ctex`)
-- 341 audio resources (`.oggvorbisstr`)
+- 740 Godot scene resources
+- 610 compiled GDScript resources
+- 3,447 texture resources
+- 341 audio resources
 - 39 shaders and 16 translation resources
 
-The source archive and original APK/EXE/PCK are not committed here yet: the PCK and APK exceed GitHub's regular 100 MB per-file limit, and this repository workflow does not currently have an LFS binary-upload path. The files must not be represented as backed up to this repository until an actual binary upload is verified. Keep the original uploads available until a durable archive location is confirmed.
+All 610 GDSC v101 scripts have been decompressed and reconstructed into readable token streams locally. This restores code tokens but not comments or original formatting, and the reconstructed scripts have not yet been validated by executing them in Godot.
 
 ## Repository layout
 
-- `bootstrap/` — native PSP bootstrap source and build recipe
-- `docs/BUILD_STATUS.md` — verified build and port status
-- `docs/SOURCE_INVENTORY.md` — recovered resource inventory and retention note
+- `bootstrap/` — PSPSDK build, player motion module, and host tests
+- `tools/` — source-container extraction and GDSC tools
+- `docs/BUILD_STATUS.md` — verified status and remaining work
+- `docs/PLAYER_MOVEMENT_ANALYSIS.md` — source-derived movement specification
+- `docs/SOURCE_INVENTORY.md` — recovered resource inventory
 
 ## Build
 
@@ -39,10 +38,22 @@ make
 
 The build produces `EBOOT.PBP`.
 
+Host regression tests:
+
+```sh
+cd bootstrap
+gcc -std=c99 -Wall -Wextra -Werror -Iport/gameplay port/gameplay/player_motion.c tests/test_player_motion.c -lm -o tests/test_player_motion
+tests/test_player_motion
+```
+
 ## Important limitations
 
-- The bootstrap is not a game demo and contains no playable MONOMOON gameplay.
-- Godot `.gdc` scripts still require bytecode analysis/reconstruction.
-- Godot `.scn` and `.ctex` resources need conversion for a native PSP engine.
-- No PPSSPP or physical PSP runtime test has yet been recorded.
+- The current EBOOT is a physics test harness, not a playable MONOMOON level.
+- No PPSSPP or physical PSP runtime test has been recorded.
+- Scene graphs, collision geometry, tile maps, platforms, menus, audio, saves, and campaign content still need conversion/reimplementation.
+- Godot textures, audio, shaders, and serialized scenes need PSP-compatible conversion.
 - Do not report a complete port until the full game, assets, controls, audio, saves, and campaign have been implemented and tested.
+
+## Large source archive
+
+The original APK, EXE, PCK, PSPDev archive, and recovered resources are being split for GitHub Release upload. The 14 binary parts are not considered backed up until uploaded and checksum-verified.
