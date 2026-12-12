@@ -8,8 +8,8 @@
 - Recovered player movement/input defaults and documented them in `docs/PLAYER_MOVEMENT_ANALYSIS.md`.
 - Implemented native C player kinematics: acceleration, state speed caps, ground/air friction, gravity, fall cap, buffered jump, coyote time, and one additional air jump.
 - Implemented portable swept-AABB collision against static rectangles, with contact flags, tangential sliding, and minimum-translation-vector recovery for initial overlaps.
-- Host-side tests: 8 player-motion tests and 5 collision tests pass (13 total).
-- The PSP Makefile links the motion and collision modules. A previous EBOOT build was structurally verified with `unpack-pbp`; this exact latest source revision has not been rebuilt in this environment.
+- Previously executed host tests: 8 player-motion tests and 3 collision tests passed. Two additional collision regression cases for initial-overlap recovery have been added; they are awaiting execution in the newly added GitHub Actions workflow.
+- The PSP Makefile links the motion and collision modules. A previous EBOOT build was structurally verified with `unpack-pbp`; this exact latest source revision has not been rebuilt in this environment. A GitHub Actions workflow now compiles and runs both portable C test suites on pushes and pull requests; its first run has not yet appeared.
 
 ## Current overall completion estimate
 **5%** — rough engineering estimate, not a measured percentage of playable content. This reflects source recovery and early native subsystems only; no original game scene is playable.
