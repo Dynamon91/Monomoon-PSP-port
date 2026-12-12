@@ -33,3 +33,9 @@
 
 ## Source retention
 The 14 large binary upload parts were being uploaded by the user to GitHub Releases. Until the Release assets are present and checksum-verified, the repository must not be treated as a complete backup of the original APK, EXE, PCK, PSPDev archive, or recovered-resource archive.
+
+
+## Latest verified CI
+- Workflow run 49006173855 completed successfully: player-motion and collision test jobs passed.
+- Dynamic-body push propagation has now been added with its own host-side test target. Its result is pending the new CI run triggered by the latest commits.
+- Current implementation remains a gameplay-physics foundation; no reconstructed MONOMOON room or complete playable PSP game is verified yet.
