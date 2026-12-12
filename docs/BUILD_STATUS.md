@@ -7,9 +7,9 @@
 - Reconstructed readable GDScript token streams for all 610 scripts locally with the v101 parser (0 parser failures). Comments and original whitespace are not retained; reconstructed scripts have not been runtime-validated in Godot.
 - Recovered player movement/input defaults and documented them in `docs/PLAYER_MOVEMENT_ANALYSIS.md`.
 - Implemented native C player kinematics: acceleration, state speed caps, ground/air friction, gravity, fall cap, buffered jump, coyote time, and one additional air jump.
-- Implemented portable swept-AABB collision against static rectangles, with contact flags, tangential sliding, and minimum-translation-vector recovery for initial overlaps.
+- Implemented portable swept-AABB collision against static rectangles, with contact flags, tangential sliding, minimum-translation-vector recovery for initial overlaps, and a separate upward-slope landing/tangential-velocity prototype.
 - Previously executed host tests: 8 player-motion tests and 3 collision tests passed. Two additional collision regression cases for initial-overlap recovery have been added; they are awaiting execution in the newly added GitHub Actions workflow.
-- The PSP Makefile links the motion and collision modules. A previous EBOOT build was structurally verified with `unpack-pbp`; this exact latest source revision has not been rebuilt in this environment. GitHub Actions now compiles and runs player-motion, static-collision, and dynamic-push host tests on pushes and pull requests.
+- The PSP Makefile links the motion, static-collision, and slope-collision modules. A previous EBOOT build was structurally verified with `unpack-pbp`; this exact latest source revision has not been rebuilt in this environment. GitHub Actions now compiles and runs player-motion, static-collision, and dynamic-push host tests on pushes and pull requests.
 
 ## Current overall completion estimate
 **5%** — rough engineering estimate, not a measured percentage of playable content. This reflects source recovery and early native subsystems only; no original game scene is playable.
@@ -17,14 +17,14 @@
 ## Not completed / limitations
 - The EBOOT remains a controller-driven physics test harness, not a playable MONOMOON level.
 - No PPSSPP or physical PSP runtime test has been recorded.
-- Static collision currently supports axis-aligned rectangles only. The dynamic-push prototype propagates a body chain along its dominant axis and transactionally rejects a chain if any body would overlap a static rectangle; it does not yet slide a blocked chain around geometry or reproduce the original ShapeCast2D/push-queue rules. Moving platforms and room activation are not yet ported.
+- Static collision currently supports axis-aligned rectangles. The separate slope pass supports upward-facing line segments and projects inward velocity onto their tangent, but is not yet integrated into the fixed-step game loop or a continuous shape-cast solver. The dynamic-push prototype propagates a body chain along its dominant axis and transactionally rejects a chain if any body would overlap a static rectangle; it does not yet slide a blocked chain around geometry or reproduce the original ShapeCast2D/push-queue rules. Moving platforms and room activation are not yet ported.
 - Full player states (rolling, sliding, climbing, swimming, launchers, crush handling), animation events, and gameplay object behavior remain outstanding.
 - Scene graphs, tile maps, room transitions, and original level/campaign reconstruction remain outstanding.
 - The 3,447 texture resources, 341 audio resources, and 39 shaders still require conversion/validation.
 - Native rendering, resource streaming, audio, save data, menus, cinematics, and full campaign remain outstanding.
 
 ## Next engineering tasks
-1. Port the original collision-normal / slope-slide calculation and replace the dominant-axis push prototype with the source-faithful object-push queue.
+1. Integrate and validate slope contacts in the fixed-step movement update, then replace the dominant-axis push prototype with the source-faithful object-push queue.
 2. Parse serialized Godot scene/resource data and build the startup-scene dependency graph.
 3. Convert representative original textures and audio to PSP-compatible formats.
 4. Build the PSP GU renderer and resource/room loading pipeline.
@@ -39,4 +39,4 @@ The 14 large binary upload parts were being uploaded by the user to GitHub Relea
 - Workflow run 49006173855 completed successfully: player-motion and static-collision tests passed.
 - Workflow run 49006505656 completed successfully: player-motion, static-collision, and the initial three dynamic-push tests passed.
 - The improved transactional push implementation adds wall-blocked rollback and invalid-input cases (five dynamic-push tests total). Workflow run 49012840656 completed successfully; player-motion, static-collision, and dynamic-push jobs all passed.
-- Current implementation remains a gameplay-physics foundation; no reconstructed MONOMOON room or complete playable PSP game is verified yet.
+- Slope collision is a separate prototype with three new host regression cases; its CI result is pending. Current implementation remains a gameplay-physics foundation; no reconstructed MONOMOON room or complete playable PSP game is verified yet.
