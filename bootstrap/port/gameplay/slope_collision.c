@@ -18,6 +18,8 @@ unsigned mm_collision_resolve_slopes(MMBody *body, MMVec2 previous_position,
         float length=sqrtf(dot(edge,edge));
         if (length<MM_SLOPE_EPSILON) continue;
         MMVec2 tangent={edge.x/length,edge.y/length};
+        /* Normalize endpoint order so either segment winding is accepted. */
+        if (tangent.x<0.0f) { tangent.x=-tangent.x; tangent.y=-tangent.y; }
         /* Select the upward-facing normal in screen coordinates (Y down). */
         MMVec2 normal={tangent.y,-tangent.x};
         if (normal.y>=MM_SLOPE_GROUND_NORMAL_Y) continue;
