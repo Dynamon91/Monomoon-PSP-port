@@ -16,7 +16,7 @@
 - Simultaneous X/Y collision normals for exact diagonal corner impacts, including merging equal-time contacts from separate solids. This avoids arbitrarily choosing one axis at a corner.
 
 ## Verification boundary
-The static-collision host suite contains six cases: floor, wall with tangential motion, unobstructed movement, initial floor overlap, initial wall overlap, and diagonal corner impact. The slope suite contains three cases: landing on an ascending ramp with tangential velocity projection, rejecting an underside approach, and ignoring a vertical segment. The first slope CI attempt exposed an incorrect expected tangent direction in the test assertion; the assertion has been corrected and the rerun is pending.
+The static-collision host suite contains six cases: floor, wall with tangential motion, unobstructed movement, initial floor overlap, initial wall overlap, and diagonal corner impact. The slope suite contains three cases: landing on an ascending ramp with tangential velocity projection, rejecting an underside approach, and ignoring a vertical segment. The first slope CI attempt exposed an incorrect expected tangent direction in the test assertion; the assertion was corrected, and workflow run 49013522334 passed all four test groups.
 
 ## Known gaps — not parity
 - No arbitrary convex/concave shapes; slope support is currently a separate line-segment landing pass, not continuous ShapeCast2D collision. It must be called after the movement step and is not yet wired into the main PSP harness.
