@@ -8,6 +8,7 @@
 - A second pass checks projected AABB overlap between moving PhysicsObjects and propagates X/Y pushes through a queue.
 
 ## PSP implementation
+- Added a separate upward-facing line-segment slope contact pass using the AABB support radius, landing-side crossing checks, and projection of inward velocity onto the slope tangent. Segment endpoint order is normalized so either winding is accepted.
 - Swept AABB time-of-impact against static axis-aligned rectangles.
 - Earliest-hit selection, tangential sliding, and four contact flags.
 - Configurable iterative resolution (default 10).
@@ -15,16 +16,16 @@
 - Simultaneous X/Y collision normals for exact diagonal corner impacts, including merging equal-time contacts from separate solids. This avoids arbitrarily choosing one axis at a corner.
 
 ## Verification boundary
-The host suite now contains six collision cases: floor, wall with tangential motion, unobstructed movement, initial floor overlap, initial wall overlap, and diagonal corner impact. The new corner case and the overlap regressions are awaiting CI execution; do not describe them as passed until a workflow run confirms it.
+The static-collision host suite contains six cases: floor, wall with tangential motion, unobstructed movement, initial floor overlap, initial wall overlap, and diagonal corner impact. The slope suite adds three cases: landing on an ascending ramp with tangential velocity projection, rejecting an underside approach, and ignoring a vertical segment. The new slope suite is awaiting CI execution.
 
 ## Known gaps — not parity
-- No arbitrary convex/concave shapes or continuous slope normals.
+- No arbitrary convex/concave shapes; slope support is currently a separate line-segment landing pass, not continuous ShapeCast2D collision.
 - Static overlap correction uses a minimum-translation axis, not the original ShapeCast2D normal accumulation.
 - No moving-object push queue or push acceptance rules.
 - No moving platforms, room activation, or per-object target-velocity integration.
 - Not yet integrated with a reconstructed MONOMOON room.
 
-Next: implement source-faithful slope/tangential response, then integrate body pushes and static collision in one fixed-step scene update.
+Next: integrate the slope contact pass into the fixed-step scene update, then replace the simplified body-push prototype with the source-faithful push queue.
 
 ## Dynamic-body push prototype
 - Added an allocation-free C99 push-chain routine for a selected moving body.
