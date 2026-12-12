@@ -38,5 +38,5 @@ The 14 large binary upload parts were being uploaded by the user to GitHub Relea
 ## Latest verified CI
 - Workflow run 49006173855 completed successfully: player-motion and static-collision tests passed.
 - Workflow run 49006505656 completed successfully: player-motion, static-collision, and the initial three dynamic-push tests passed.
-- The improved transactional push implementation adds wall-blocked rollback and invalid-input cases (five dynamic-push tests total). Workflow run 49012840656 is currently executing; do not mark these new cases verified until it completes.
+- The improved transactional push implementation adds wall-blocked rollback and invalid-input cases (five dynamic-push tests total). Workflow run 49012840656 completed successfully; player-motion, static-collision, and dynamic-push jobs all passed.
 - Current implementation remains a gameplay-physics foundation; no reconstructed MONOMOON room or complete playable PSP game is verified yet.
