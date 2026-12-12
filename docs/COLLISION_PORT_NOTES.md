@@ -24,11 +24,12 @@ The host suite now contains six collision cases: floor, wall with tangential mot
 - No moving platforms, room activation, or per-object target-velocity integration.
 - Not yet integrated with a reconstructed MONOMOON room.
 
-Next: port the original normal-based slope response and dynamic-object push propagation while retaining 60 Hz update semantics.
+Next: implement source-faithful slope/tangential response, then integrate body pushes and static collision in one fixed-step scene update.
 
 ## Dynamic-body push prototype
 - Added an allocation-free C99 push-chain routine for a selected moving body.
 - It applies the requested displacement to the root, then propagates overlap displacement to contacted bodies along the dominant movement axis.
 - The bounded pass count prevents an unbounded chain walk; unresolved overlaps return failure rather than being reported as success.
 - Host regression cases cover a three-body horizontal chain, a vertical push, and an isolated body.
-- This is a first propagation primitive, not full original-physics parity: it does not yet test pushed bodies against static solids, model mass/weight or push resistance, handle diagonal corner push constraints, or reproduce the original queue acceptance rules. Callers must validate the resulting positions against static geometry.
+- The routine now checks every proposed body AABB against static solids and rejects the whole push transaction if any body would enter a wall; on rejection, all body positions are restored. Regression coverage includes a wall-blocked three-body chain and invalid solid input.
+- This is still not full original-physics parity: blocked chains are rolled back rather than sliding around walls, and mass/weight, push resistance, diagonal corner constraints, moving-platform interactions, and the original queue acceptance rules remain unimplemented.
