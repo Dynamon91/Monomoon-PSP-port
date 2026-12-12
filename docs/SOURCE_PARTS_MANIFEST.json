@@ -1,0 +1,11 @@
+{
+  "chunk_size_bytes": 94371840,
+  "parts_are_transport_only": true,
+  "files": [
+    {"source":"MONOMOON-v0.6.0-full-apkvision.apk","bytes":318839410,"parts":4,"sha256":"23e67c2c5338ba4b6a014f0e45201945b07d082b5397d3b24b6749c71e68b365"},
+    {"source":"MONOMOON.exe","bytes":35792384,"parts":1,"sha256":"70df458260d210d186a9c1b72f91ed2206791803d197df3c750bb184080e9703"},
+    {"source":"MONOMOON.pck","bytes":292248096,"parts":4,"sha256":"fa8e75c2c4ab064dd9b0d68147d1ede7d5693a5169a3d1057ec36b7151db942f"},
+    {"source":"pspdev-ubuntu-latest-x86_64.tar.gz","bytes":176661531,"parts":2,"sha256":"31a0ce300f9d8551fb0687a6272459216015dbdfabc2ecbfddb1ac4ce1e7d6b0"},
+    {"source":"MONOMOON_recovered_resources.tar.gz","bytes":270909866,"parts":3,"sha256":"6a09660627a33a568c6e1c0eb8974d9a73ecbec1b0d4b124542aa2fd15c1ce0c"}
+  ]
+}
