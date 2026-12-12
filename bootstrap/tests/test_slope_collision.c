@@ -8,13 +8,13 @@ static int near(float a,float b) { return fabsf(a-b)<0.02f; }
 int main(void) {
     /* Ramp rises 10 units over 20 units to the right. */
     MMSlope ramp={{0.0f,20.0f},{20.0f,10.0f}};
-    MMBody body={{10.0f,4.0f},{5.0f,5.0f},{0.0f,100.0f},0,0,0,0};
+    MMBody body={{10.0f,8.0f},{5.0f,5.0f},{0.0f,100.0f},0,0,0,0};
     MMVec2 previous={10.0f,-5.0f};
     assert(mm_collision_resolve_slopes(&body,previous,&ramp,1)==1);
     assert(body.hit_floor);
     /* Normal velocity is removed; tangential motion remains. */
     assert(body.velocity.y<100.0f && body.velocity.x>0.0f);
-    assert(near(body.velocity.x,60.0f));
+    assert(near(body.velocity.x,-40.0f));
     assert(near(body.velocity.y,20.0f));
 
     /* A body approaching from below must not be snapped through the ramp. */
