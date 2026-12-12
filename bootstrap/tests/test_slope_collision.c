@@ -13,7 +13,7 @@ int main(void) {
     assert(mm_collision_resolve_slopes(&body,previous,&ramp,1)==1);
     assert(body.hit_floor);
     /* Normal velocity is removed; tangential motion remains. */
-    assert(body.velocity.y<100.0f && body.velocity.x>0.0f);
+    assert(body.velocity.y<100.0f && body.velocity.x<0.0f);
     assert(near(body.velocity.x,-40.0f));
     assert(near(body.velocity.y,20.0f));
 
