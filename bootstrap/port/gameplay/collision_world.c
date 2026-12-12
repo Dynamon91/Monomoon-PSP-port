@@ -11,6 +11,37 @@ int mm_aabb_overlaps(MMAabb a, MMAabb b) {
     return a.left < b.right && a.right > b.left &&
            a.top < b.bottom && a.bottom > b.top;
 }
+static void set_contact(MMBody *b, MMVec2 n) {
+    if (n.x < 0.0f) b->hit_right=1;
+    if (n.x > 0.0f) b->hit_left=1;
+    if (n.y < 0.0f) b->hit_floor=1;
+    if (n.y > 0.0f) b->hit_ceiling=1;
+}
+/* Resolve pre-existing intersections before sweeping this frame's motion.
+ * Minimum-translation-axis correction is deterministic; repeated passes
+ * allow a body caught at a corner to be separated from more than one solid. */
+static int depenetrate(MMBody *b,const MMSolid *solids,size_t count,unsigned passes) {
+    int corrected=0;
+    for (unsigned p=0;p<passes;++p) {
+        int found=0;
+        MMAabb a=body_bounds(b);
+        for (size_t i=0;i<count;++i) {
+            MMAabb s=solids[i].bounds;
+            if (!mm_aabb_overlaps(a,s)) continue;
+            float left=a.right-s.left, right=s.right-a.left;
+            float up=a.bottom-s.top, down=s.bottom-a.top;
+            float m=left; MMVec2 n={-1.0f,0.0f}; int axis=0;
+            if (right<m) {m=right;n.x=1.0f;n.y=0.0f;axis=0;}
+            if (up<m) {m=up;n.x=0.0f;n.y=-1.0f;axis=1;}
+            if (down<m) {m=down;n.x=0.0f;n.y=1.0f;axis=1;}
+            if (axis==0) { b->position.x+=n.x*(m+MM_EPSILON); b->velocity.x=0.0f; }
+            else { b->position.y+=n.y*(m+MM_EPSILON); b->velocity.y=0.0f; }
+            set_contact(b,n); corrected=1; found=1; a=body_bounds(b);
+        }
+        if (!found) break;
+    }
+    return corrected;
+}
 static SweepHit sweep_one(MMAabb moving, MMVec2 delta, MMAabb target) {
     SweepHit out = {1.0f,{0.0f,0.0f},0};
     float xe, xx, ye, yx;
@@ -30,8 +61,9 @@ void mm_collision_move_aabb(MMBody *body,const MMSolid *solids,size_t count,
                             float dt,unsigned attempts) {
     if (!body || (!solids && count) || dt<=0.0f) return;
     body->hit_left=body->hit_right=body->hit_ceiling=body->hit_floor=0;
-    MMVec2 remaining={body->velocity.x*dt,body->velocity.y*dt};
     if (!attempts) attempts=10;
+    depenetrate(body,solids,count,attempts);
+    MMVec2 remaining={body->velocity.x*dt,body->velocity.y*dt};
     for (unsigned pass=0;pass<attempts;++pass) {
         if (fabsf(remaining.x)+fabsf(remaining.y)<MM_EPSILON) break;
         SweepHit closest={1.0f,{0.0f,0.0f},0}; MMAabb box=body_bounds(body);
@@ -45,10 +77,7 @@ void mm_collision_move_aabb(MMBody *body,const MMSolid *solids,size_t count,
         float safe=closest.t>eps?closest.t-eps:0.0f;
         body->position.x+=remaining.x*safe; body->position.y+=remaining.y*safe;
         remaining.x*=1.0f-safe; remaining.y*=1.0f-safe;
-        if (closest.normal.x<0.0f) body->hit_right=1;
-        if (closest.normal.x>0.0f) body->hit_left=1;
-        if (closest.normal.y<0.0f) body->hit_floor=1;
-        if (closest.normal.y>0.0f) body->hit_ceiling=1;
+        set_contact(body,closest.normal);
         if (closest.normal.x!=0.0f) { remaining.x=0.0f; body->velocity.x=0.0f; }
         if (closest.normal.y!=0.0f) { remaining.y=0.0f; body->velocity.y=0.0f; }
     }
