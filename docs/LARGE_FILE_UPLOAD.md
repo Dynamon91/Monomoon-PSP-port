@@ -33,3 +33,15 @@ Verify reconstructed files with SHA-256 using the values in the manifest before 
 ## Upload status
 
 The splitting operation succeeded locally. **The binary parts have not yet been committed to GitHub.** The current GitHub connector can write text and Git objects but does not expose a direct large binary upload/release-asset operation in this workflow. The aggregate transfer package is too large to attach as one ChatGPT download. Do not treat this guide or manifest as a backup of the actual binary assets.
+
+
+## Current repository status
+
+The repository contains this guide and the checksum manifest. The 14 binary transport parts were generated in the working environment, but the parts themselves have not been committed or attached to a GitHub Release. Do not treat the repository as a complete source backup until those binary parts are uploaded and verified.
+
+The current part layout is:
+- `MONOMOON-v0.6.0-full-apkvision.apk/`: 4 parts
+- `MONOMOON.exe/`: 1 part
+- `MONOMOON.pck/`: 4 parts
+- `pspdev-ubuntu-latest-x86_64.tar.gz/`: 2 parts
+- `MONOMOON_recovered_resources.tar.gz.part01-of-03` through `part03-of-03`: 3 parts at the bundle root
