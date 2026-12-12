@@ -1,36 +1,34 @@
 # Build and port status
 
 ## Verified completed work
+- Recovered 11,245 PCK resources (290,942,091 bytes) with 0 extraction failures and 0 MD5 mismatches.
+- Identified Godot 4.6.0 project metadata and the startup scene path.
+- Decompressed all 610 GDSC v101 script containers (6,786,280 payload bytes; 0 failures).
+- Reconstructed readable GDScript token streams for all 610 scripts with a local v101 parser (0 parser failures). Comments/original formatting are not retained; reconstructed scripts have not yet been executed in Godot.
+- Recovered player movement/input defaults and documented them in `docs/PLAYER_MOVEMENT_ANALYSIS.md`.
+- Implemented a native C player-kinematics subset.
+- Passed 8 host-side movement tests.
+- Built a native PSP EBOOT with PSPDev GCC 15.2.0. It includes the motion module and a controller-driven physics test harness.
+- Verified EBOOT structure with `unpack-pbp`; DATA.PSP is 139,836 bytes.
 
-- Recovered 11,245 files from the uploaded Godot PCK.
-- Extracted 290.94 MB with 0 extraction failures and 0 MD5 mismatches.
-- Identified major resource counts: 740 scenes, 610 compiled scripts, 3,447 textures, 341 audio resources, 39 shaders, 16 translations.
-- Installed the supplied PSPDev toolchain; PSP GCC 15.2.0 and packaging utilities were available.
-- Compiled and linked a native PSP user-mode ELF.
-- Packaged an EBOOT.PBP and verified its structure with `unpack-pbp`; DATA.PSP payload was 137,196 bytes.
-- Added the bootstrap source and build recipe to this repository.
-
-## Current project completion
-
-**3% (engineering bootstrap / source recovery only; rough planning estimate, not a measured gameplay-completion metric).**
+## Overall completion estimate
+**4%** — rough engineering estimate, not a measured percentage of playable content. Source recovery and the first motion subsystem are underway; no original game scene is playable yet.
 
 ## Not completed
-
-- No playable MONOMOON gameplay has been ported.
-- The bootstrap is only a diagnostic screen.
+- Current EBOOT is a physics test harness, not a playable MONOMOON level.
 - No PPSSPP or physical PSP runtime test has been recorded.
-- Godot compiled scripts, scenes, textures, and audio still need reverse engineering/conversion.
-- Native renderer, gameplay, input mapping, audio, streaming, save data, menus, and complete campaign remain to be implemented.
+- Scene graphs, collisions, tile maps, platforms, room transitions, and gameplay object behavior are not reconstructed for PSP.
+- 3,447 textures, 341 audio resources, and 39 shaders still require conversion/validation.
+- Native rendering, resource streaming, audio, save data, menus, cinematics, and the full campaign remain outstanding.
+- The basic motion module does not include slope physics, rolling, sliding, climbing, swimming, crush behavior, platform interactions, or animation/audio events.
 
 ## Next engineering tasks
+1. Parse serialized Godot scene/resource data and build the startup-scene dependency graph.
+2. Reconstruct collision and platform behavior around the recovered movement controller.
+3. Convert representative original textures and audio to PSP-compatible formats.
+4. Build the PSP GU renderer and resource/room loading pipeline.
+5. Integrate actual MONOMOON scene content and gameplay systems; avoid placeholder levels.
+6. Test in PPSSPP and on hardware when available.
 
-1. Resolve the real startup scene and dependency graph from project metadata and UID cache.
-2. Analyze compiled script bytecode and scene structures.
-3. Convert textures/audio into PSP-compatible formats.
-4. Implement a native PSP renderer, resource streaming, input, audio, and save system.
-5. Reconstruct and verify the complete game, not just a vertical slice.
-6. Test each milestone in PPSSPP and, where possible, real PSP hardware.
-
-## Source retention warning
-
-The original APK, Windows EXE, PCK, PSPDev archive, and full extracted resource archive are not all stored in this Git repository. The large APK/PCK and recovered resource archive exceed GitHub's standard per-file upload limit. Do not delete the originals or assume they can be recovered from this repo until a separate durable archive upload has been verified.
+## Source retention
+The 14 large binary upload parts are being uploaded by the user to GitHub Releases. Until the Release assets are present and checksum-verified, this repository is not a complete backup of the original APK, EXE, PCK, PSPDev archive, or recovered-resource archive.
