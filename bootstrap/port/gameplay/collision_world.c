@@ -60,6 +60,18 @@ static SweepHit sweep_one(MMAabb moving, MMVec2 delta, MMAabb target) {
     else out.normal.y=delta.y>0.0f?-1.0f:1.0f;
     out.t=entry; out.hit=1; return out;
 }
+static void detect_resting_contacts(MMBody *body,const MMSolid *solids,size_t count) {
+    MMAabb a=body_bounds(body);
+    for(size_t i=0;i<count;++i) {
+        MMAabb s=solids[i].bounds;
+        int ox=a.left<s.right-MM_EPSILON && a.right>s.left+MM_EPSILON;
+        int oy=a.top<s.bottom-MM_EPSILON && a.bottom>s.top+MM_EPSILON;
+        if(ox && fabsf(a.bottom-s.top)<=MM_EPSILON && body->velocity.y>=0.0f) body->hit_floor=1;
+        if(ox && fabsf(a.top-s.bottom)<=MM_EPSILON && body->velocity.y<=0.0f) body->hit_ceiling=1;
+        if(oy && fabsf(a.right-s.left)<=MM_EPSILON && body->velocity.x>=0.0f) body->hit_left=1;
+        if(oy && fabsf(a.left-s.right)<=MM_EPSILON && body->velocity.x<=0.0f) body->hit_right=1;
+    }
+}
 void mm_collision_move_aabb(MMBody *body,const MMSolid *solids,size_t count,
                             float dt,unsigned attempts) {
     if (!body || (!solids && count) || dt<=0.0f) return;
@@ -88,4 +100,5 @@ void mm_collision_move_aabb(MMBody *body,const MMSolid *solids,size_t count,
         if (closest.normal.x!=0.0f) { remaining.x=0.0f; body->velocity.x=0.0f; }
         if (closest.normal.y!=0.0f) { remaining.y=0.0f; body->velocity.y=0.0f; }
     }
+    detect_resting_contacts(body,solids,count);
 }
