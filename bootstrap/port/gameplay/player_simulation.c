@@ -17,5 +17,6 @@ MMPlayerAdvanceResult mm_player_simulation_advance(MMPlayerSimulation *s,const M
   s->accumulated_seconds-=FIXED_DT;if(s->accumulated_seconds<0.0f)s->accumulated_seconds=0.0f;++s->simulation_ticks;++out.steps_run;
  }
  if(s->accumulated_seconds>=FIXED_DT){unsigned dropped=(unsigned)(s->accumulated_seconds/FIXED_DT);s->dropped_steps+=dropped;s->accumulated_seconds-=dropped*FIXED_DT;}
+ s->simulation_time_ms=(uint32_t)(((uint64_t)s->simulation_ticks*1000u)/MM_SIMULATION_HZ);
  out.interpolation_alpha=s->accumulated_seconds/FIXED_DT;return out;
 }
