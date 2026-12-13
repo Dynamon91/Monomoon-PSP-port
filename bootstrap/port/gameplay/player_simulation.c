@@ -7,13 +7,14 @@ MMPlayerAdvanceResult mm_player_simulation_advance(MMPlayerSimulation *s,const M
  s->accumulated_seconds+=frame_dt;
  while(s->accumulated_seconds+0.0000001f>=FIXED_DT&&out.steps_run<MM_SIMULATION_MAX_CATCHUP_STEPS){
   int grounded=s->body.hit_floor!=0;
+  s->simulation_time_ms=(uint32_t)(((uint64_t)s->simulation_ticks*1000u)/MM_SIMULATION_HZ);
   mm_player_motion_step(&s->motion,cfg,in.horizontal,in.jump_pressed&&out.steps_run==0,grounded,s->simulation_time_ms,FIXED_DT);
   s->body.position.x=s->motion.x;s->body.position.y=s->motion.y;
   s->body.velocity.x=s->motion.vx;s->body.velocity.y=s->motion.vy;
   out.slope_contacts+=mm_collision_move_with_slopes(&s->body,solids,solid_count,slopes,slope_count,FIXED_DT,10u);
   s->motion.x=s->body.position.x;s->motion.y=s->body.position.y;
   s->motion.vx=s->body.velocity.x;s->motion.vy=s->body.velocity.y;
-  s->accumulated_seconds-=FIXED_DT;s->simulation_time_ms+=17u;++out.steps_run;
+  s->accumulated_seconds-=FIXED_DT;++s->simulation_ticks;++out.steps_run;
  }
  if(s->accumulated_seconds>=FIXED_DT){unsigned dropped=(unsigned)(s->accumulated_seconds/FIXED_DT);s->dropped_steps+=dropped;s->accumulated_seconds-=dropped*FIXED_DT;}
  out.interpolation_alpha=s->accumulated_seconds/FIXED_DT;return out;
