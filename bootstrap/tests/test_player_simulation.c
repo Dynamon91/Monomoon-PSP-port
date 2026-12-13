@@ -22,7 +22,7 @@ int main(void){
   assert(r.steps_run==1);
  }
  assert(clock.simulation_ticks==60u);assert(clock.simulation_time_ms==1000u);
- MMPlayerSimulation resting={0};resting.body.position=(MMVec2){0,6};resting.body.half_size=(MMVec2){3,4};
+ MMPlayerSimulation resting={0};resting.motion.x=0;resting.motion.y=6;resting.body.position=(MMVec2){0,6};resting.body.half_size=(MMVec2){3,4};
  const MMSolid ground={{-20,10,20,20}};
  for(unsigned i=0;i<8u;++i)mm_player_simulation_advance(&resting,&MM_PLAYER_MOTION_DEFAULTS,idle,1.0f/60.0f,&ground,1,NULL,0);
  assert(resting.body.hit_floor!=0);
