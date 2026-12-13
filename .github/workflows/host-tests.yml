@@ -37,6 +37,7 @@ jobs:
       - name: Build and run slope-collision tests
         run: |
           gcc -std=c99 -Wall -Wextra -Werror -Ibootstrap/port/gameplay \
+            bootstrap/port/gameplay/collision_world.c \
             bootstrap/port/gameplay/slope_collision.c \
             bootstrap/tests/test_slope_collision.c -lm -o /tmp/test_slope_collision
           /tmp/test_slope_collision
