@@ -13,10 +13,11 @@
 - Earliest-hit selection, tangential sliding, and four contact flags.
 - Configurable iterative resolution (default 10).
 - Minimum-translation-vector recovery for pre-existing static-solid overlaps.
+- Resting-contact detection preserves floor/ceiling/wall contact flags when a body is stationary or exactly touching a solid, so grounded state does not flicker between fixed ticks.
 - Simultaneous X/Y collision normals for exact diagonal corner impacts, including merging equal-time contacts from separate solids. This avoids arbitrarily choosing one axis at a corner.
 
 ## Verification boundary
-The static-collision host suite contains six cases: floor, wall with tangential motion, unobstructed movement, initial floor overlap, initial wall overlap, and diagonal corner impact. The slope suite contains four cases: direct landing on an ascending ramp with tangential velocity projection, rejecting an underside approach, ignoring a vertical segment, and landing after the integrated static movement sweep. The first slope CI attempt exposed an incorrect expected tangent direction in the test assertion; the assertion was corrected, and workflow run 49013522334 passed all four test groups.
+The static-collision host suite contains six cases: floor, wall with tangential motion, unobstructed movement, initial floor overlap, initial wall overlap, and diagonal corner impact. The slope suite contains four cases: direct landing on an ascending ramp with tangential velocity projection, rejecting an underside approach, ignoring a vertical segment, and landing after the integrated static movement sweep. A separate fixed-step simulation suite adds three tests for multi-tick advancement, equivalent 30 Hz/60 Hz render cadence, and bounded catch-up backlog. Workflow run 49047792491 passed all five host suites. The first slope CI attempt exposed an incorrect expected tangent direction in the test assertion; the assertion was corrected, and workflow run 49013522334 passed all four test groups.
 
 ## Known gaps — not parity
 - No arbitrary convex/concave shapes; slope support is currently a separate line-segment landing pass, not continuous ShapeCast2D collision. It must be called after the movement step and is not yet wired into the main PSP harness.
